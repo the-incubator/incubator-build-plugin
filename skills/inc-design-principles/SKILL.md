@@ -81,6 +81,10 @@ Context will surface others specific to the product (a creator vs a collector, a
 - Reflow, do not shrink: stack side-by-side desktop regions vertically instead of squeezing them into narrow columns.
 - Test at a real phone width (360 to 390px) with the content gutter applied and no horizontal scroll.
 - Follow the 44px tap-target rule in Details, even for small icons.
+- Collapse large fixed headers on scroll: when a sheet, drawer, or page pins a tall header (photo, title, metadata, tabs) above a scrolling body, shrink it as the body scrolls so the content gets the room.
+  - Keep a compact title row plus the tabs or primary controls, so context and navigation survive the collapse.
+  - Restore the full header when the body scrolls back to the top.
+  - Under reduced motion, snap between the two states instead of animating.
 
 ## Motion
 
