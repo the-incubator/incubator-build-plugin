@@ -39,6 +39,61 @@ a, code, .pad-grid > *, .pad-flex > * { overflow-wrap: anywhere; }
 
 Use the same `.pad-scroll` wrapper around an intentionally wide Mermaid diagram; if legibility requires its natural size, set that diagram's SVG `max-width: none` *inside the wrapper only*. A short field/value table may instead use `width: 100%`, fixed column widths, and `overflow-wrap: anywhere` in cells. For full tables, keep the scrollable region keyboard-focusable and labeled as above. The [schema card](blocks.md#schema-cards-for-data-design) and [section nav](blocks.md#active-section-navigation) examples use the same bounded-layout principles.
 
+## Card rows on phones: carousel or stack
+
+Never keep three or four card columns side by side on a phone; squeezed columns break headings mid-word and leave two or three words per line. Below 640px, every multi-column card row becomes either:
+
+- **Carousel** (default for 3+ peer cards, such as Assumptions / Constraints / Dependencies or option cards): one card per swipe, about 85% wide so the next card peeks in, snapping into place, with a live "1 of 3" count. It bleeds to the screen edge while the first card aligns with the content gutter.
+- **Stack** (fallback): one full-width card per row. Use it for two cards, for cards a reader must compare line by line or read in order, and for anything that must stay visible without swiping, such as decisions and risks.
+
+```html
+<div class="pad-cards" data-carousel role="region" aria-label="Assumptions, constraints, and dependencies" tabindex="0">
+  <section class="pad-card" id="assumptions"><h3>Assumptions</h3><ul><li>One bedtime fits every night.</li></ul></section>
+  <section class="pad-card" id="constraints"><h3>Constraints</h3><ul><li>Only a pre-booked alarm rings.</li></ul></section>
+  <section class="pad-card" id="dependencies"><h3>Dependencies</h3><ul><li>No new permissions.</li></ul></section>
+</div>
+<p class="pad-cards-count" aria-live="polite" hidden></p>
+```
+
+```css
+.pad-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; }
+.pad-card { min-width: 0; overflow-wrap: break-word; hyphens: auto; }
+.pad-cards-count { margin: 8px 0 0; text-align: center; font-size: 13px; color: #626b7a; }
+@media (max-width: 640px) {
+  /* Carousel: bleed past the 16px page gutter, align the first card with it, peek the next. */
+  .pad-cards[data-carousel] {
+    display: flex; gap: 12px; margin-inline: -16px; padding: 0 16px 4px;
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+    scroll-padding-inline: 16px; scrollbar-width: none;
+  }
+  .pad-cards[data-carousel]::-webkit-scrollbar { display: none; }
+  .pad-cards[data-carousel] > .pad-card { flex: 0 0 85%; scroll-snap-align: start; }
+  /* Stack: rows without data-carousel fall back to one full-width column. */
+  .pad-cards:not([data-carousel]) { grid-template-columns: minmax(0, 1fr); }
+}
+```
+
+```js
+document.querySelectorAll('[data-carousel]').forEach((rail) => {
+  const count = rail.nextElementSibling;
+  const cards = [...rail.children];
+  if (!count?.classList.contains('pad-cards-count') || cards.length < 2) return;
+  const update = () => {
+    count.hidden = rail.scrollWidth <= rail.clientWidth; // desktop grid: no count
+    const left = rail.getBoundingClientRect().left;
+    const index = cards.reduce((best, card, i) =>
+      Math.abs(card.getBoundingClientRect().left - left) <
+      Math.abs(cards[best].getBoundingClientRect().left - left) ? i : best, 0);
+    count.textContent = `${index + 1} of ${cards.length} - swipe for more`;
+  };
+  rail.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+  window.addEventListener('resize', update);
+  update();
+});
+```
+
+Drop `data-carousel` to get the stack. Keep each card's heading short enough to fit at 85% of 360px; the overflow check below treats the rail as a bounded scroller, so carousel cards past the edge are expected.
+
 ## Pre-publish overflow check
 
 At a 390px browser viewport, open the artifact itself (inside the IncPad iframe or its direct artifact URL), wait for fonts, media, and Mermaid, then evaluate this in that document. Repeat at 360px if the layout is dense and after each revision. It reports elements beyond the viewport, excluding children intentionally contained by a bounded horizontal scroller. Investigate the first ancestor in each result, not every table cell or tab link. The decisive assertion is `pageWidth <= viewport`.
