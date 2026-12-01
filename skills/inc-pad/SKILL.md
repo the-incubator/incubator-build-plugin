@@ -339,6 +339,7 @@ When you deliver the pad, state which of the three sources you used and why.
 - Choose typography, spacing, color, and layout deliberately so the artifact has a clear point of view.
 - Keep the *page* within 360-390px, not just the outer card. Use `repeat(2, minmax(0, 1fr))` for desktop grids and collapse to `minmax(0, 1fr)` on phones; `1fr 1fr` alone does not constrain long children. Give grid and flex children `min-width: 0`, and cap images, videos, diagrams, and other media at `max-width: 100%`.
   Wrap long URLs, labels, and code with `overflow-wrap: anywhere` (and `white-space: pre-wrap` for code when line breaks are acceptable). Keep tab rows, wide tables, and intentionally unwrapped code in bounded `overflow-x: auto` wrappers so only those elements scroll sideways. Copy and adapt [the mobile-safe CSS and markup](references/mobile-layout.md); do not rely on `body { overflow-x: hidden }` to mask clipped content.
+- Never squeeze cards into phone-width columns, not even two. Below 640px, stack 2-column rows, data cards with key/value tables, and anything that must stay visible, such as decisions and risks; turn only rows of 3+ light peer cards into a swipe carousel (snap, next-card peek, "1 of 3" count). Copy [the card-row pattern](references/mobile-layout.md#card-rows-on-phones-carousel-or-stack).
 - Give sections and elements users will comment on stable, meaningful ids (Workflow step 2) so feedback selectors and declared changes resolve across revisions.
 
 ## Section navigation and decisions

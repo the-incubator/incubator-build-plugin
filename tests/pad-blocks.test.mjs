@@ -308,3 +308,40 @@ test("risk groups show visible severity badges in descending order without a sum
   assert.doesNotMatch(evidence, /\bopen\b/);
   assert.doesNotMatch(evidence, /<h2>Evidence<\/h2>/, "the summary is the only Evidence heading");
 });
+
+test("phone card rows become a counted swipe carousel or a stack, never squeezed columns", () => {
+  const mobile = readFileSync(join(SKILL_DIR, "references", "mobile-layout.md"), "utf8");
+  assert.match(skill, /references\/mobile-layout\.md#card-rows-on-phones-carousel-or-stack/);
+  assert.match(skill, /stack 2-column rows, data cards with key\/value tables/, "two-column and data rows stack rather than squeeze");
+  assert.match(catalog, /always stack them on phones, never squeeze them into two columns or put them in a carousel/);
+  const section = mobile.split("## Card rows on phones")[1].split("## Pre-publish")[0];
+  const fence = (lang) => section.match(new RegExp("```" + lang + "\\n([\\s\\S]*?)```"))[1];
+  const css = fence("css");
+  assert.match(css, /scroll-snap-type: x mandatory/, "cards snap one at a time");
+  assert.match(css, /flex: 0 0 85%/, "the next card peeks in");
+  assert.match(css, /\.pad-cards:not\(\[data-carousel\]\) \{ grid-template-columns: minmax\(0, 1fr\); \}/, "rows without data-carousel stack");
+  assert.match(fence("html"), /data-carousel role="region" aria-label="[^"]+" tabindex="0"/);
+
+  const lefts = [16, 330, 644];
+  const cards = lefts.map((_, i) => ({ getBoundingClientRect: () => ({ left: lefts[i] }) }));
+  const handlers = {};
+  const count = { hidden: true, textContent: "", classList: { contains: (c) => c === "pad-cards-count" } };
+  const rail = {
+    children: cards, nextElementSibling: count, scrollWidth: 960, clientWidth: 390,
+    getBoundingClientRect: () => ({ left: 0 }),
+    addEventListener(name, fn) { handlers[name] = fn; },
+  };
+  runInNewContext(fence("js"), {
+    document: { querySelectorAll: () => [rail] },
+    window: { addEventListener(name, fn) { handlers[name] = fn; } },
+    requestAnimationFrame: (fn) => fn(),
+  });
+  assert.equal(count.hidden, false);
+  assert.equal(count.textContent, "1 of 3 - swipe for more");
+  lefts.forEach((_, i) => { lefts[i] -= 314; });
+  handlers.scroll();
+  assert.equal(count.textContent, "2 of 3 - swipe for more", "count follows the swipe");
+  rail.scrollWidth = 390;
+  handlers.resize();
+  assert.equal(count.hidden, true, "desktop grid shows no count");
+});

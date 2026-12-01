@@ -79,6 +79,7 @@ Context will surface others specific to the product (a creator vs a collector, a
 - Drop desktop grouping containers on mobile (unless they are small cards): the screen width is already the container, and nesting causes double padding.
 - Keep purposeful inner padding; remove desktop-only outer margins, borders, shadows, radii, and nested card surfaces.
 - Reflow, do not shrink: stack side-by-side desktop regions vertically instead of squeezing them into narrow columns.
+  - Stack 2-column rows and dense data cards (key/value tables) on phones. For a row of three or more light peer cards, prefer a swipe carousel: one card per swipe with the next card peeking, scroll snapping, and a position count or dots. Stack those too when readers must compare or see every card at once.
 - Test at a real phone width (360 to 390px) with the content gutter applied and no horizontal scroll.
 - Follow the 44px tap-target rule in Details, even for small icons.
 - Collapse large fixed headers on scroll: when a sheet, drawer, or page pins a tall header (photo, title, metadata, tabs) above a scrolling body, shrink it as the body scrolls so the content gets the room.
