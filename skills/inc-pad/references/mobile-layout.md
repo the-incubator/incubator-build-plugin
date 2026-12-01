@@ -41,10 +41,10 @@ Use the same `.pad-scroll` wrapper around an intentionally wide Mermaid diagram;
 
 ## Card rows on phones: carousel or stack
 
-Never keep three or four card columns side by side on a phone; squeezed columns break headings mid-word and leave two or three words per line. Below 640px, every multi-column card row becomes either:
+Never keep card columns side by side on a phone, not even two; squeezed columns break headings mid-word and leave two or three words per line. Below 640px, every multi-column card row becomes either:
 
-- **Carousel** (default for 3+ peer cards, such as Assumptions / Constraints / Dependencies or option cards): one card per swipe, about 85% wide so the next card peeks in, snapping into place, with a live "1 of 3" count. It bleeds to the screen edge while the first card aligns with the content gutter.
-- **Stack** (fallback): one full-width card per row. Use it for two cards, for cards a reader must compare line by line or read in order, and for anything that must stay visible without swiping, such as decisions and risks.
+- **Stack** (default for 2-column rows and dense data cards): one full-width card per row. Always stack two-card rows, data or schema cards with key/value tables, cards a reader must compare line by line or read in order, and anything that must stay visible without swiping, such as decisions and risks.
+- **Carousel** (only for rows of 3+ light peer cards, such as Assumptions / Constraints / Dependencies or option cards): one card per swipe, about 85% wide so the next card peeks in, snapping into place, with a live "1 of 3" count. It bleeds to the screen edge while the first card aligns with the content gutter.
 
 ```html
 <div class="pad-cards" data-carousel role="region" aria-label="Assumptions, constraints, and dependencies" tabindex="0">

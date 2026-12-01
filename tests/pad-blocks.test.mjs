@@ -312,6 +312,8 @@ test("risk groups show visible severity badges in descending order without a sum
 test("phone card rows become a counted swipe carousel or a stack, never squeezed columns", () => {
   const mobile = readFileSync(join(SKILL_DIR, "references", "mobile-layout.md"), "utf8");
   assert.match(skill, /references\/mobile-layout\.md#card-rows-on-phones-carousel-or-stack/);
+  assert.match(skill, /stack 2-column rows, data cards with key\/value tables/, "two-column and data rows stack rather than squeeze");
+  assert.match(catalog, /always stack them on phones, never squeeze them into two columns or put them in a carousel/);
   const section = mobile.split("## Card rows on phones")[1].split("## Pre-publish")[0];
   const fence = (lang) => section.match(new RegExp("```" + lang + "\\n([\\s\\S]*?)```"))[1];
   const css = fence("css");
